@@ -2,7 +2,7 @@
 
 *(English documentation is available below 👇)*
 
-DuoPlanner, iki kişinin (proje ortakları, ev arkadaşları veya çiftler) ortak izlenecek filmleri, gidilecek şehirleri ve geçmiş anıları tek bir şifreli dijital hafızada tutabilmesi için geliştirilmiş **sunucusuz (serverless)** bir web uygulamasıdır.
+DuoPlanner, iki kişinin (proje ortakları, ev arkadaşları veya çiftler) ortak izlenecek filmleri, gidilecek şehirleri ve geçmiş anıları tek bir ortak dijital hafızada tutabilmesi için geliştirilmiş **sunucusuz (serverless)** bir web uygulamasıdır.
 
 🔗 **Canlı Demo Sürümü:** [Uygulamayı Test Edin](https://ssnrgz.github.io/Duo_planner/)  
 🔑 **Demo Giriş Şifresi:** `demo`
@@ -15,12 +15,14 @@ Bu projede herhangi bir ağır JavaScript framework'ü kullanılmadan, olabildi�
 * **Deployment:** GitHub Pages
 
 ## ✨ Öne Çıkan Özellikler
-* **Gerçek Zamanlı Senkronizasyon:** Farklı cihazlardan eklenen veriler ortak havuza anında düşer.
+* **Ortak Veri:** Farklı cihazlardan eklenen veriler ortak veritabanına yazılır, liste yenilendiğinde görünür.
 * **İstemci Taraflı Algoritmalar:** Kategorilere göre dinamik filtreleme ve tarihe/isme göre çok yönlü sıralama (A-Z, Z-A, Yeniden Eskiye).
 * **Responsive UI/UX:** Tailwind CSS ile tamamen mobilden kullanıma uygun, göz yormayan modern arayüz tasarımı.
-* **Güvenlik Katmanı:** Arayüz tabanlı erişim şifresi duvarı.
-* **Ortam İzolasyonu:** Canlı sürüm ve açık kaynaklı demo ortamı, veri güvenliğini sağlamak için tamamen farklı veritabanı yollarında (nodes) çalışır.
-* **Gelişmiş Veritabanı Güvenliği:** Ana dizin erişimi kapatılarak (.read: false), okuma/yazma işlemleri sadece gizlenmiş özel uç noktalar (endpoints) üzerinden yapılır.
+* **Arayüz Kilidi:** Basit giriş ekranı. Şifre istemci kodundadır, gerçek bir güvenlik önlemi değildir.
+* **Ortam İzolasyonu:** Canlı sürüm ve açık kaynaklı demo ortamı farklı veritabanı yollarında (nodes) çalışır.
+
+## ⚠️ Güvenlik Sınırları
+Kullanıcı doğrulaması yoktur: veritabanı yolunu bilen herkes verileri okuyup değiştirebilir. Kişisel veya hassas veri girmeyin. Gerçek kullanım için Firebase Authentication ve kullanıcı bazlı Security Rules eklenmelidir.
 
 ## 💻 Kendi Kopyanızı Nasıl Kurarsınız?
 Proje tamamen açık kaynak ve bağımsız çalışacak şekilde kurgulanmıştır. Kendi özel ortak ajandanızı oluşturmak için:
@@ -35,7 +37,7 @@ Proje tamamen açık kaynak ve bağımsız çalışacak şekilde kurgulanmışt�
 
 # DuoPlanner - Shared Agenda and Digital Memory Hub 🚀
 
-DuoPlanner is a **serverless** web application developed for two people (project partners, roommates, or couples) to keep their shared movies to watch, cities to visit, and past memories in a single, encrypted digital memory space.
+DuoPlanner is a **serverless** web application developed for two people (project partners, roommates, or couples) to keep their shared movies to watch, cities to visit, and past memories in a single, shared digital memory space.
 
 🔗 **Live Demo:** [Try the App](https://ssnrgz.github.io/Duo_planner/)  
 🔑 **Demo Password:** `demo`
@@ -48,13 +50,14 @@ This project aims for a lightweight and fast-running architecture without using 
 * **Deployment:** GitHub Pages
 
 ## ✨ Key Features
-* **Real-time Synchronization:** Data added from different devices instantly appears in the shared pool.
+* **Shared Data:** Entries from different devices go to one database and appear when the list is refreshed.
 * **Client-Side Algorithms:** Dynamic filtering by category and multi-directional sorting by date/name (A-Z, Z-A, Newest to Oldest).
 * **Responsive UI/UX:** A modern, mobile-friendly interface built with Tailwind CSS.
-* **Security Layer:** Interface-based password protection wall.
-* **Environment Isolation:** Production and demo versions operate on completely separate database nodes to ensure absolute data security.
+* **UI Lock:** A simple login screen. The password lives in client code and is not a real security control.
+* **Environment Isolation:** Production and demo versions use separate database nodes.
 
-Advanced Database Security: Root access is restricted (.read: false), securing all CRUD operations through hidden, client-specific endpoints.
+## ⚠️ Security Limitations
+There is no user authentication: anyone who knows the database path can read and change the data. Do not store personal or sensitive data. For real use, add Firebase Authentication and per-user Security Rules.
 
 ## 💻 How to Deploy Your Own Copy
 The project is open-source and designed to work independently. To create your own private shared agenda:

@@ -13,10 +13,10 @@
 </head>
 <body class="p-4 max-w-md mx-auto bg-gray-50 text-gray-900 transition-colors duration-200">
 
-    <!-- 🔐 GÜVENLİK DUVARI (GİRİŞ EKRANI) -->
+    <!-- 🔐 GİRİŞ EKRANI (yalnızca arayüz kilidi, gerçek yetkilendirme değildir) -->
     <div id="login_ekrani" class="space-y-6 mt-20 text-center">
         <h1 class="text-3xl font-bold text-indigo-900">DuoPlanner</h1>
-        <p class="text-gray-600 text-sm mb-4">İki Kişilik Güvenli Ajanda ve Hafıza Merkezi</p>
+        <p class="text-gray-600 text-sm mb-4">İki Kişilik Ortak Ajanda ve Hafıza Merkezi</p>
         
         <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-left mb-6">
             <p class="text-xs text-indigo-800 font-medium text-center">
@@ -116,6 +116,13 @@
         const FIREBASE_URL = FIREBASE_BASE_URL + ".json";
         const OZEL_SIFRE = "demo"; 
         
+        // Veritabanından gelen metni HTML'e basmadan önce kaçışla (XSS önlemi)
+        function kacis(deger) {
+            return String(deger ?? "").replace(/[&<>"']/g, k => (
+                { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k]
+            ));
+        }
+
         let secilenKategori = "";
         let tumAnilar = [];
         let aktifKategoriFiltresi = "Tümü";
@@ -198,7 +205,7 @@
                 document.getElementById("form_baslik").innerText = duzenlenenId ? kat + " Düzenle" : `Yeni ${kat} ${turMetni}`;
                 const alanlarContainer = document.getElementById("dinamik_alanlar");
                 
-                let htmlIcerik = `<input type="text" id="input_baslik" placeholder="${kat} Adı" class="w-full p-3.5 bg-white border border-gray-300 rounded-xl shadow-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">`;
+                let htmlIcerik = `<input type="text" id="input_baslik" placeholder="${kacis(kat)} Adı" class="w-full p-3.5 bg-white border border-gray-300 rounded-xl shadow-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">`;
 
                 if (kat === "Kitap") {
                     htmlIcerik += `<input type="text" id="input_yazar" placeholder="Yazar Adı" class="w-full p-3.5 bg-white border border-gray-300 rounded-xl shadow-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none"><div class="flex gap-3"><input type="text" id="input_yayinevi" placeholder="Yayınevi" class="w-1/2 p-3.5 bg-white border border-gray-300 rounded-xl shadow-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none"><input type="number" id="input_sayfa" placeholder="Sayfa" class="w-1/2 p-3.5 bg-white border border-gray-300 rounded-xl shadow-sm text-gray-900 focus:ring-2 focus:ring-indigo-500 outline-none"></div>`;
@@ -268,7 +275,7 @@
             }
 
             if (duzenlenenId) {
-                await fetch(`${FIREBASE_BASE_URL}/${duzenlenenId}.json`, { method: "PUT", body: JSON.stringify(yeniKayit) });
+                await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(duzenlenenId)}.json`, { method: "PUT", body: JSON.stringify(yeniKayit) });
                 duzenlenenId = null;
             } else {
                 await fetch(FIREBASE_URL, { method: "POST", body: JSON.stringify(yeniKayit) });
@@ -306,7 +313,7 @@
 
         async function kayitSil(id) {
             if (confirm("Bu kaydı kalıcı olarak silmek istediğinize emin misiniz?")) {
-                await fetch(`${FIREBASE_BASE_URL}/${id}.json`, { method: "DELETE" });
+                await fetch(`${FIREBASE_BASE_URL}/${encodeURIComponent(id)}.json`, { method: "DELETE" });
                 verileriGetir(); 
             }
         }
@@ -355,7 +362,7 @@
             katListesi.forEach(kat => {
                 const aktifMi = kat === aktifKategoriFiltresi;
                 const cls = aktifMi ? "bg-indigo-600 text-white text-xs px-3.5 py-1.5 rounded-full font-medium shrink-0 shadow-sm transition-colors" : "bg-gray-200 text-gray-700 hover:bg-gray-300 text-xs px-3.5 py-1.5 rounded-full font-medium shrink-0 transition-colors";
-                btnContainer.innerHTML += `<button onclick="kategoriFiltrele('${kat}')" class="${cls}">${kat}</button>`;
+                btnContainer.innerHTML += `<button data-kat="${kacis(kat)}" onclick="kategoriFiltrele(this.dataset.kat)" class="${cls}">${kacis(kat)}</button>`;
             });
         }
 
@@ -417,16 +424,16 @@
             liste.forEach(i => {
                 let ekBilgi = "";
                 if (i.kategori === "Kitap") {
-                    if (i.yazar) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Yazar:</span> <span>${i.yazar}</span></div>`;
-                    if (i.yayinevi) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Yayınevi:</span> <span>${i.yayinevi}</span></div>`;
-                    if (i.sayfa_sayisi) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sayfa:</span> <span>${i.sayfa_sayisi}</span></div>`;
+                    if (i.yazar) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Yazar:</span> <span>${kacis(i.yazar)}</span></div>`;
+                    if (i.yayinevi) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Yayınevi:</span> <span>${kacis(i.yayinevi)}</span></div>`;
+                    if (i.sayfa_sayisi) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sayfa:</span> <span>${kacis(i.sayfa_sayisi)}</span></div>`;
                 } else if (i.kategori === "Film") {
-                    ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Seri:</span> <span>${i.seri_mi || 'Hayır'}</span></div>`;
-                    if (i.seri_mi === "Evet" && i.seri_sira) { ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sıra:</span> <span>${i.seri_sira}. Film</span></div>`; }
+                    ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Seri:</span> <span>${kacis(i.seri_mi || 'Hayır')}</span></div>`;
+                    if (i.seri_mi === "Evet" && i.seri_sira) { ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sıra:</span> <span>${kacis(i.seri_sira)}. Film</span></div>`; }
                 } else if (i.kategori === "Dizi") {
-                    if (i.sezon) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sezon/Bölüm:</span> <span>${i.sezon}</span></div>`;
+                    if (i.sezon) ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Sezon/Bölüm:</span> <span>${kacis(i.sezon)}</span></div>`;
                 } else if (i.kategori === "Şehir" && i.konum) {
-                    ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Konum:</span> <span>${i.konum}</span></div>`;
+                    ekBilgi += `<div class="flex items-center gap-1.5"><span class="font-bold opacity-60 text-[11px] uppercase">Konum:</span> <span>${kacis(i.konum)}</span></div>`;
                 }
 
                 container.innerHTML += `
@@ -434,15 +441,15 @@
                         <div class="absolute left-0 top-0 bottom-0 w-1 ${kayitTipi === 'plan' ? 'bg-teal-400' : 'bg-indigo-400'}"></div>
                         <div class="pl-2">
                             <div class="flex justify-between items-start mb-1">
-                                <h3 class="font-bold text-gray-800 text-lg leading-tight pr-2">${i.baslik}</h3>
-                                <span class="text-[10px] font-bold ${kayitTipi === 'plan' ? 'bg-teal-50 text-teal-600' : 'bg-indigo-50 text-indigo-600'} px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">${i.kategori}</span>
+                                <h3 class="font-bold text-gray-800 text-lg leading-tight pr-2">${kacis(i.baslik)}</h3>
+                                <span class="text-[10px] font-bold ${kayitTipi === 'plan' ? 'bg-teal-50 text-teal-600' : 'bg-indigo-50 text-indigo-600'} px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">${kacis(i.kategori)}</span>
                             </div>
-                            <div class="text-xs text-gray-400 font-medium mb-3 flex items-center gap-1.5">📅 <span>${i.olay_tarihi || 'Belirtilmedi'}</span></div>
+                            <div class="text-xs text-gray-400 font-medium mb-3 flex items-center gap-1.5">📅 <span>${kacis(i.olay_tarihi || 'Belirtilmedi')}</span></div>
                             ${ekBilgi ? `<div class="text-[13px] text-gray-600 space-y-1 bg-gray-50/80 p-2.5 rounded-xl border border-gray-100 mb-3">${ekBilgi}</div>` : ''}
-                            ${i.notlar ? `<div class="text-gray-700 text-[13.5px] leading-relaxed bg-${kayitTipi === 'plan' ? 'teal' : 'indigo'}-50/30 p-3 rounded-xl border border-${kayitTipi === 'plan' ? 'teal' : 'indigo'}-50 italic">"${i.notlar}"</div>` : ''}
+                            ${i.notlar ? `<div class="text-gray-700 text-[13.5px] leading-relaxed bg-${kayitTipi === 'plan' ? 'teal' : 'indigo'}-50/30 p-3 rounded-xl border border-${kayitTipi === 'plan' ? 'teal' : 'indigo'}-50 italic">"${kacis(i.notlar)}"</div>` : ''}
                             <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-gray-100">
-                                <button onclick="kayitDuzenle('${i.id}')" class="text-blue-600 text-xs font-bold px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">Düzenle</button>
-                                <button onclick="kayitSil('${i.id}')" class="text-red-600 text-xs font-bold px-3.5 py-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">Sil</button>
+                                <button data-id="${kacis(i.id)}" onclick="kayitDuzenle(this.dataset.id)" class="text-blue-600 text-xs font-bold px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">Düzenle</button>
+                                <button data-id="${kacis(i.id)}" onclick="kayitSil(this.dataset.id)" class="text-red-600 text-xs font-bold px-3.5 py-1.5 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">Sil</button>
                             </div>
                         </div>
                     </div>`;
