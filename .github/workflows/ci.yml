@@ -67,12 +67,27 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Publishes only after every check passed, and only the files the app needs
-  # (no tests, configs or package files on the public site).
+  # Packs only the files the app needs (no tests, configs or package files on the public site).
+  # Runs on pull requests too, so a broken site layout fails before it reaches main.
+  site:
+    name: Build Pages artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp -r index.html sw.js manifest.webmanifest css js icons _site/
+          rm _site/js/types.d.ts
+      - uses: actions/upload-pages-artifact@v5
+
+  # A separate job from the upload (as in GitHub's reference workflow): deploy-pages lists the
+  # run's artifacts, and doing that in the same job right after uploading can see none yet.
+  # Publishes only after every check passed.
   deploy:
     name: Deploy to GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, rules, e2e]
+    needs: [check, rules, e2e, site]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -81,13 +96,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp -r index.html sw.js manifest.webmanifest css js icons _site/
-          rm _site/js/types.d.ts
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
       - id: deployment
         uses: actions/deploy-pages@v5
