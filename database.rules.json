@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "spaces": {
+      "$space": {
+        "members": {
+          ".read": "auth != null && data.child(auth.uid).val() === true",
+          ".write": false
+        },
+        "entries": {
+          ".read": "auth != null && root.child('spaces').child($space).child('members').child(auth.uid).val() === true",
+          ".indexOn": ["tur", "tarih"],
+          "$entry": {
+            ".write": "auth != null && root.child('spaces').child($space).child('members').child(auth.uid).val() === true",
+            ".validate": "newData.hasChildren(['tur', 'kategori', 'baslik', 'createdAt', 'updatedAt'])",
+            "tur": { ".validate": "newData.val() === 'ani' || newData.val() === 'plan'" },
+            "kategori": { ".validate": "newData.val() === 'Film' || newData.val() === 'Dizi' || newData.val() === 'Kitap' || newData.val() === 'Şehir' || newData.val() === 'Etkinlik'" },
+            "baslik": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+            "notlar": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "tarih": { ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))" },
+            "puan": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+            "seri_sira": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
+            "sayfa_sayisi": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20000" },
+            "sezon": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "yazar": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "yayinevi": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "konum": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "mekan": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "updatedAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "createdBy": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
