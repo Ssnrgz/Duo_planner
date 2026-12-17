@@ -6,8 +6,12 @@ import {
   categoriesIn, countdownText, daysBetween, filterAndSort, isValidIsoDate, normalizeEntry,
   planToMemory, summarize, toBackupJson, todayIso, trDateToIso, validateEntry,
 } from "../js/model.js";
-import { LocalStore, demoSeed } from "../js/store.js";
+import { FIREBASE_SDK_VERSION, LocalStore, demoSeed } from "../js/store.js";
 
+/** @typedef {import("../js/types").Entry} Entry */
+/** @typedef {import("../js/types").EntryValue} EntryValue */
+
+/** @param {Record<string, unknown> & { id?: string }} over */
 const entry = (over) => normalizeEntry({ tur: "ani", kategori: "Film", baslik: "X", tarih: "2026-01-01", ...over }, over.id ?? "id");
 
 test("isValidIsoDate rejects impossible calendar days", () => {
@@ -137,7 +141,7 @@ test("countdown and summary", () => {
   );
   assert.equal(s.memories, 1);
   assert.equal(s.plans, 3);
-  assert.equal(s.nextPlan.id, "p2");
+  assert.equal(s.nextPlan?.id, "p2");
 });
 
 test("categoriesIn keeps schema order", () => {
@@ -157,36 +161,52 @@ test("todayIso uses local date", () => {
 
 // ------------------------------------------------------------------ LocalStore
 
+/** @typedef {import("../js/types").KeyValueStorage} KeyValueStorage */
+
+/** @implements {KeyValueStorage} */
 class MemoryStorage {
+  /** @type {Map<string, string>} */
   #m = new Map();
-  getItem(k) { return this.#m.has(k) ? this.#m.get(k) : null; }
+  /** @param {string} k */
+  getItem(k) { return this.#m.get(k) ?? null; }
+  /** @param {string} k @param {string} v */
   setItem(k, v) { this.#m.set(k, String(v)); }
+  /** @param {string} k */
   removeItem(k) { this.#m.delete(k); }
 }
 
+/** @template T @param {T[]} list @returns {T} */
+const last = (list) => {
+  const value = list.at(-1);
+  assert.ok(value !== undefined, "list is empty");
+  return value;
+};
+
 test("LocalStore seeds, adds, updates, removes and notifies", async () => {
   const store = new LocalStore(new MemoryStorage());
+  /** @type {Entry[][]} */
   const seen = [];
   store.subscribe((entries) => seen.push(entries));
-  assert.equal(seen.at(-1).length, Object.keys(demoSeed()).length);
+  assert.equal(last(seen).length, Object.keys(demoSeed()).length);
 
-  const id = await store.add({ tur: "plan", kategori: "Dizi", baslik: "Dark", notlar: "", tarih: "" });
-  assert.equal(seen.at(-1).some((e) => e.id === id), true);
+  const id = await store.add({ tur: "plan", kategori: "Dizi", baslik: "Dark", notlar: "", tarih: "", puan: null });
+  assert.equal(last(seen).some((e) => e.id === id), true);
 
-  const before = seen.at(-1).find((e) => e.id === id);
-  await store.update(id, { tur: "ani", kategori: "Dizi", baslik: "Dark", notlar: "bitti", tarih: "2026-01-01" });
-  const after = seen.at(-1).find((e) => e.id === id);
-  assert.equal(after.tur, "ani");
-  assert.equal(after.createdAt, before.createdAt);
+  const before = last(seen).find((e) => e.id === id);
+  await store.update(id, { tur: "ani", kategori: "Dizi", baslik: "Dark", notlar: "bitti", tarih: "2026-01-01", puan: null });
+  const after = last(seen).find((e) => e.id === id);
+  assert.equal(after?.tur, "ani");
+  assert.equal(after?.createdAt, before?.createdAt);
 
   await store.remove(id);
-  assert.equal(seen.at(-1).some((e) => e.id === id), false);
-  await assert.rejects(store.update("missing", {}));
+  assert.equal(last(seen).some((e) => e.id === id), false);
+  await assert.rejects(store.update("missing", /** @type {EntryValue} */ ({})));
 });
 
 test("LocalStore recovers from corrupted storage", () => {
   const storage = new MemoryStorage();
   storage.setItem("duoplanner.demo.v2", "{not json");
+  /** @type {Entry[]} */
   let entries = [];
   new LocalStore(storage).subscribe((e) => (entries = e));
   assert.ok(entries.length > 0);
@@ -198,4 +218,10 @@ test("demo seed records are valid entries", () => {
     const r = validateEntry({ ...e, extra: e.extra });
     assert.equal(r.ok, true, `${id}: ${JSON.stringify(r.errors)}`);
   }
+});
+
+test("the CDN Firebase SDK matches the version the tests use", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(pkg.devDependencies.firebase.replace(/^[\^~]/, ""), FIREBASE_SDK_VERSION);
 });

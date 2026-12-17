@@ -3,12 +3,11 @@
 [![CI](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml/badge.svg)](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-İki kişinin (çiftler, ev arkadaşları, proje ortakları) birlikte yaşadığı **anıları** ve
-yapmak istediği **planları** tek bir yerde tuttuğu, gerçek zamanlı senkronlanan, sunucusuz
-bir web uygulaması.
+İki kişinin birlikte yaşadığı **anıları** ve yapmak istediği **planları** tek yerde tuttuğu,
+gerçek zamanlı senkronlanan, sunucusuz ve çevrimdışı açılabilen bir web uygulaması.
 
-🔗 **Canlı demo:** <https://ssnrgz.github.io/Duo_planner/>. "Demo'yu dene" butonuyla giriş
-yapmadan denenebilir. Demo verileri yalnızca sizin tarayıcınızda tutulur.
+🔗 **Canlı demo:** <https://ssnrgz.github.io/Duo_planner/>. "Demo'yu dene" ile hesap açmadan
+kullanılabilir. Demo verileri yalnızca sizin tarayıcınızda tutulur.
 
 *English summary at the [end of this file](#english-summary).*
 
@@ -16,109 +15,132 @@ yapmadan denenebilir. Demo verileri yalnızca sizin tarayıcınızda tutulur.
 | --- | --- |
 | ![Ana ekran](docs/screenshot-light.png) | ![Kayıt formu](docs/screenshot-dark-mobile.png) |
 
+## Öne çıkanlar
+
+| Konu | Ne yapıldı |
+| --- | --- |
+| **Çalışma anında sıfır bağımlılık** | Vanilla ES modülleri; derleme adımı yok. Firebase SDK yalnızca yapılandırılmışsa ve ihtiyaç anında yükleniyor. |
+| **Tip güvenliği** | Tüm kod JSDoc ile tiplendi ve `tsc --strict` ile denetleniyor. TypeScript yalnızca denetim aracı, çıktı üretmiyor. |
+| **Veritabanı seviyesinde güvenlik** | Security Rules; üyelik, şema, alan-kategori uyumu, sunucu saati ve değiştirilemez oluşturma bilgileri. **Emulator'da 21 testle** doğrulanıyor. |
+| **Gerçek tarayıcı testleri** | Playwright ile masaüstü ve mobilde uçtan uca akışlar, XSS denemesi, çevrimdışı açılış, axe erişilebilirlik taraması. |
+| **Sıkı CSP** | `unsafe-inline` ve `unsafe-eval` yok. Testler bir CSP ihlali ya da konsol hatası görürse başarısız oluyor. |
+| **PWA** | Kurulabilir. Service worker ile uygulama kabuğu internetsiz de açılıyor. |
+| **Kapılı yayın** | GitHub Pages'e yalnızca lint, tip, birim, kural ve e2e testlerinin hepsi geçince ve yalnızca uygulama dosyaları yayınlanıyor. |
+
 ## Özellikler
 
-- **İki türde kayıt:** Anılar (tarih zorunlu, gelecekte olamaz, 1–5 puan) ve Planlar (tarih
-  isteğe bağlı, kaç gün kaldığı gösterilir).
-- **Planı anıya taşıma:** "✓ Gerçekleşti" butonu, planı seçilen tarihle anılara taşır.
-- **Kategoriler:** Film, Dizi, Kitap, Şehir ve Etkinlik. Her birinin kendine özgü alanları var
-  (yazar, sayfa, sezon, mekân…).
-- **Gerçek zamanlı senkron:** Biriniz kayıt eklediğinde diğerinin ekranı sayfa yenilemeden
-  güncellenir.
-- **Arama, filtre, sıralama:** Başlık, not ve ek alanlarda Türkçe karakter duyarlı arama;
-  kategori çipleri; tarihe ve ada göre sıralama.
-- **Ana ekran özeti:** Anı ve plan sayısı, sıradaki planın geri sayımı.
-- **JSON yedeği:** Tüm kayıtları tek tıkla indirme.
-- **Görünüm:** Mobil öncelikli tasarım, sistem ayarını izleyen açık/koyu tema, klavye ve ekran
-  okuyucu desteği.
+- **Anılar ve planlar:** Anılarda tarih zorunlu, gelecekte olamaz ve 1–5 puan verilebilir.
+  Planlarda tarih isteğe bağlı; kaç gün kaldığı gösterilir. "✓ Gerçekleşti" planı seçilen
+  tarihle anılara taşır.
+- **Kategoriler:** Film, Dizi, Kitap, Şehir, Etkinlik. Her birinin kendi alanları var (yazar,
+  sayfa, sezon, mekân…).
+- **Gerçek zamanlı senkron:** Biriniz kayıt eklediğinde diğerinin ekranı anında güncellenir.
+- **Arama, filtre, sıralama:** Türkçe büyük/küçük harf duyarlı arama (İ/i, I/ı); kategori
+  çipleri; tarihe ve ada göre sıralama.
+- **Özet ve yedek:** Sayılar, sıradaki planın geri sayımı ve tek tıkla JSON yedeği.
+- **Erişilebilirlik:** Mobil öncelikli tasarım, sistem temasını izleyen koyu mod, klavye ve
+  ekran okuyucu desteği.
 
 ## Mimari
 
 ```
-index.html ── js/app.js ──────── arayüz (DOM; kullanıcı verisi yalnızca textContent ile yazılır)
+index.html ── js/app.js ──────── arayüz: DOM erişimi tek yerde, kullanıcı verisi yalnızca text node
                  │
                  ├── js/model.js ─ saf iş mantığı: şema, doğrulama, v1 göçü, filtre/sıralama
-                 │                 (DOM ve Firebase'den bağımsız → node --test ile test edilir)
-                 └── js/store.js ─ veri katmanı, aynı arayüzle iki uygulama:
-                        ├─ FirebaseStore : Firebase Auth + Realtime Database (canlı senkron)
-                        └─ LocalStore    : demo, localStorage
-database.rules.json ─ sunucu tarafı yetki ve şema doğrulaması
+                 │                 (DOM ve ağdan bağımsız → node --test)
+                 ├── js/store.js ─ `Store` arayüzü (js/types.d.ts), iki uygulama:
+                 │      ├─ FirebaseStore : Firebase Auth + Realtime Database
+                 │      └─ LocalStore    : demo, localStorage
+                 └── js/config.js  Firebase ayarı (varsayılan: yok → demo modu)
+sw.js ────────────── çevrimdışı uygulama kabuğu (network-first) + SDK önbelleği
+database.rules.json  sunucu tarafı yetki ve şema doğrulaması (asıl güvenlik sınırı)
 ```
 
-Derleme adımı, framework ve npm bağımlılığı yok. Tarayıcı ES modüllerini doğrudan yüklüyor,
-Firebase SDK'sı yalnızca Firebase yapılandırılmışsa CDN'den indiriliyor.
+**Tek doğruluk kaynağı:** Kategori şeması (`CATEGORIES`) formları, kartları ve doğrulamayı
+üretiyor. `tests/schema.test.js`, şemanın `database.rules.json` ile birebir aynı alanları ve
+sınırları tanımladığını denetliyor; biri değişip diğeri unutulursa CI kırılır.
 
-### Güvenlik
+### Güvenlik modeli
 
-v1'deki güvenlik açıkları ve v2'deki karşılıkları:
+İstemci her zaman atlatılabilir; bu yüzden her garanti veritabanı kurallarında tanımlı ve
+[`tests/rules/database.test.js`](tests/rules/database.test.js) ile emulator'da test ediliyor:
 
-| v1 | v2 |
-| --- | --- |
-| Şifre (`OZEL_SIFRE`) kaynak kodda açık; kontrol yalnızca tarayıcıda | **Firebase Authentication** (e-posta/şifre) |
-| Veritabanı yolu bilen herkes REST ile okuyup yazabiliyor | **Security Rules**: yalnızca `members` listesindeki kullanıcılar okuyup yazabilir |
-| Kayıtlar `innerHTML` ile basılıyordu → depolanmış XSS | Tüm kullanıcı verisi `textContent` ile yazılıyor |
-| Sunucuda veri doğrulaması yok | Kurallar her alanın tipini, uzunluğunu ve izin verilen değerleri denetliyor; bilinmeyen alanları reddediyor |
+- Oturum açmamış ya da `members` listesinde olmayan kullanıcı hiçbir şey okuyamaz ve yazamaz.
+- Üyelik istemciden değiştirilemez; kullanıcı yalnızca kendi üyelik kaydını görebilir.
+- Her alanın tipi, uzunluğu ve izinli değerleri denetlenir; bilinmeyen alanlar reddedilir.
+- Kategoriye özgü alanlar yalnızca kendi kategorisinde, puan yalnızca anılarda kabul edilir.
+- `createdAt` ve `updatedAt` sunucu saatinden gelmek zorunda.
+- `createdBy` oturumdaki e-postaya eşit olmalı; `createdAt` ve `createdBy` sonradan
+  değiştirilemez. Kimse başkası adına kayıt oluşturamaz.
+- Tüm liste tek bir yazmayla silinemez ya da değiştirilemez.
 
-> Firebase `apiKey` gibi istemci yapılandırma değerleri gizli değildir; her Firebase web
-> uygulamasında tarayıcıya gönderilir. Erişimi kurallar ve oturum açma korur.
+İstemci tarafında kullanıcı verisi DOM'a yalnızca `textContent` ve `h()` yardımcısıyla
+yazılıyor. ESLint `innerHTML`, `insertAdjacentHTML`, `eval` gibi kullanımları yasaklıyor; e2e
+testi de gerçek bir XSS yükünün metin olarak göründüğünü doğruluyor.
 
-## Kurulum
-
-1. **Firebase projesi:** [Firebase Console](https://console.firebase.google.com)'da bir proje
-   açın ve bir Web uygulaması ekleyin. Ardından şunları etkinleştirin:
-   - **Authentication → Sign-in method → Email/Password**
-   - **Realtime Database**
-2. **İki kullanıcı:** Authentication → Users bölümünden ikiniz için hesap oluşturun ve her
-   ikisinin **UID**'sini not edin.
-3. **Kurallar:** Realtime Database → Rules sekmesine `database.rules.json` içeriğini yapıştırıp
-   yayınlayın. Firebase CLI kullanıyorsanız: `firebase deploy --only database`.
-4. **Üyelik:** Realtime Database → Data sekmesinde şu yapıyı oluşturun. Konsol, kurallardan
-   etkilenmeden yazabilir.
-   ```json
-   { "spaces": { "biz": { "members": { "<UID_1>": true, "<UID_2>": true } } } }
-   ```
-5. **Yapılandırma:** `js/config.js` içindeki `firebase` alanlarını Project settings → General →
-   Your apps bölümündeki değerlerle doldurun. `spaceId` 4. adımdaki adla aynı olmalı.
-6. **Yayın:** GitHub Pages, Vercel ya da Firebase Hosting. Yerelde denemek için
-   `npm start` yazıp <http://localhost:8080> adresini açın.
-
-### v1'den geçiş
-
-v1 kayıtları (`olay_tarihi: "gg.aa.yyyy"`, eksik `tur` alanı, `seri_mi`) okunurken otomatik
-olarak dönüştürülür. Taşımak için iki adım yeterli:
-1. Realtime Database konsolunda eski düğümü **Export JSON** ile indirin.
-2. İndirdiğiniz dosyayı `spaces/biz/entries` altına **Import JSON** ile yükleyin.
-
-Geçişten sonra eski düğümü silin ve eski açık kuralları kaldırın.
+> Firebase `apiKey` gibi istemci değerleri gizli değildir; her Firebase web uygulamasında
+> tarayıcıya gönderilir. Erişimi kurallar ve oturum açma korur.
 
 ## Geliştirme
 
+Gereksinimler: Node 22+. Kural testleri için ayrıca Java 25+ (Firebase Emulator).
+
 ```bash
-npm test     # node --test: model ve demo deposu birim testleri (Node 20+)
-npm start    # python3 -m http.server 8080
+npm ci
+npm start             # http://127.0.0.1:8080 (bağımlılıksız statik sunucu)
+npm run check         # lint + tip denetimi + birim testleri
+npm run test:rules    # Security Rules, Firebase Emulator'da
+npx playwright install chromium   # bir kez
+npm run test:e2e      # Playwright: masaüstü + mobil
 ```
 
-Yeni bir kategori eklemek için:
-1. `js/model.js` içindeki `CATEGORIES` nesnesine bir satır ekleyin. Formlar, kartlar ve
-   doğrulama bu satırdan otomatik üretilir.
-2. Aynı alanları `database.rules.json` dosyasına da ekleyin.
+| Katman | Araç | Kapsam |
+| --- | --- | --- |
+| Statik | ESLint, `tsc --strict` | XSS ve `eval` yasakları, tip hataları |
+| Birim | `node --test` | model, demo deposu, şema ve kural uyumu, PWA dosyaları, CSP |
+| Kurallar | Firebase Emulator | yetki, şema, değişmezlik, sunucu saati |
+| Uçtan uca | Playwright + axe | kullanıcı akışları, XSS, çevrimdışı, erişilebilirlik, konsol/CSP hataları |
+
+Yeni bir kategori eklemek için `js/model.js` içindeki `CATEGORIES` nesnesine bir satır, aynı
+alanlar için de `database.rules.json` dosyasına kural ekleyin. Unutulan taraf olursa
+`npm test` bunu söyler.
+
+## Kendi Firebase projenizle kurulum
+
+1. [Firebase Console](https://console.firebase.google.com)'da bir proje açın ve bir Web
+   uygulaması ekleyin. **Authentication → Email/Password** ile **Realtime Database**'i
+   etkinleştirin.
+2. Authentication → Users bölümünden iki hesap oluşturun ve UID'lerini not edin.
+3. Kuralları yayınlayın: `npx firebase deploy --only database --project <proje>`. Ya da
+   `database.rules.json` içeriğini konsoldaki Rules sekmesine yapıştırın.
+4. Konsolun Data sekmesinde üyeliği oluşturun:
+   `{ "spaces": { "biz": { "members": { "<UID_1>": true, "<UID_2>": true } } } }`
+5. `js/config.js` içindeki `firebase` alanını Project settings bölümündeki değerlerle
+   doldurun.
+
+v1 kayıtları (`olay_tarihi: "gg.aa.yyyy"`, eksik `tur`, `seri_mi`) okunurken otomatik olarak
+dönüştürülür.
 
 ---
 
 ## English summary
 
-DuoPlanner is a serverless shared agenda for two people.
+DuoPlanner is a serverless, offline-capable shared agenda for two people. It stores memories
+(dated and rated) and plans (with a countdown); a completed plan becomes a memory. Data syncs
+live through Firebase Realtime Database. Without a Firebase config it runs as a local demo.
 
-- **Content:** Memories (dated, rated) and plans (optional date with countdown), across
-  categories. A plan can be marked as done, which turns it into a memory.
-- **Sync:** Changes sync live through Firebase Realtime Database.
-- **Access:** Users sign in with Firebase Authentication. Database Security Rules allow only
-  listed members to read or write, and validate the shape of every field.
-- **Code:** Vanilla ES modules with no build step. The business logic in `js/model.js` is pure
-  and unit-tested with `node --test`.
-- **Demo:** Runs entirely in `localStorage`, with no account needed.
-- **Setup:** See the Turkish section above. The steps are the same in any language.
-
-## Lisans
-
-[MIT](LICENSE)
+**Engineering highlights:**
+- **No runtime dependencies:** vanilla ES modules with no build step.
+- **Typing and lint:** the code is typed with JSDoc and checked with `tsc --strict`; ESLint
+  forbids HTML-string DOM writes.
+- **Rules as the security boundary:** they enforce membership, schema, category-specific
+  fields, server timestamps and immutable authorship. They are tested against the Firebase
+  Emulator.
+- **Single source of truth:** one category schema drives the forms, the validation and a
+  drift test against the rules.
+- **Browser tests:** Playwright runs on desktop and mobile. It covers XSS, offline start and
+  axe accessibility scans, and fails on any console error or CSP violation.
+- **PWA and CSP:** the app is installable and opens offline. The CSP has no `unsafe-inline`
+  or `unsafe-eval`.
+- **Gated deploy:** CI publishes to GitHub Pages only when every check passes, and only the
+  app's own files.
