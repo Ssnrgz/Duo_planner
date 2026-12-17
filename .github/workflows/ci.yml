@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+      - name: Security rules are valid JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('database.rules.json','utf8'))"
+      - name: No HTML-string DOM writes (XSS guard)
+        run: |
+          if grep -nE "\.(inner|outer)HTML\s*\+?=|insertAdjacentHTML|document\.write" js/*.js; then
+            echo "::error::Use textContent / the h() helper instead of innerHTML (XSS)."
+            exit 1
+          fi

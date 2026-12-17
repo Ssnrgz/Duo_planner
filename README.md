@@ -1,75 +1,124 @@
- # DuoPlanner - Ortak Ajanda ve Dijital Hafıza Merkezi 🚀
+# DuoPlanner — Ortak Ajanda ve Dijital Hafıza
 
-*(English documentation is available below 👇)*
+[![CI](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml/badge.svg)](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-DuoPlanner, iki kişinin (proje ortakları, ev arkadaşları veya çiftler) ortak izlenecek filmleri, gidilecek şehirleri ve geçmiş anıları tek bir şifreli dijital hafızada tutabilmesi için geliştirilmiş **sunucusuz (serverless)** bir web uygulamasıdır.
+İki kişinin (çiftler, ev arkadaşları, proje ortakları) birlikte yaşadığı **anıları** ve
+yapmak istediği **planları** tek bir yerde tuttuğu, gerçek zamanlı senkronlanan, sunucusuz
+bir web uygulaması.
 
-🔗 **Canlı Demo Sürümü:** [Uygulamayı Test Edin](https://ssnrgz.github.io/Duo_planner/)  
-🔑 **Demo Giriş Şifresi:** `demo`
+🔗 **Canlı demo:** <https://ssnrgz.github.io/Duo_planner/>. "Demo'yu dene" butonuyla giriş
+yapmadan denenebilir. Demo verileri yalnızca sizin tarayıcınızda tutulur.
 
-## 🛠️ Teknolojiler ve Mimari
-Bu projede herhangi bir ağır JavaScript framework'ü kullanılmadan, olabildiğince hafif ve hızlı çalışan bir mimari hedeflenmiştir:
-* **Frontend:** HTML5, Vanilla JavaScript, Tailwind CSS (CDN)
-* **Backend & Veritabanı:** Firebase Realtime Database
-* **Veri İletişimi:** Firebase REST API ile istemci (client) üzerinden doğrudan JSON formatında asenkron (Fetch API) CRUD operasyonları.
-* **Deployment:** GitHub Pages
+*English summary at the [end of this file](#english-summary).*
 
-## ✨ Öne Çıkan Özellikler
-* **Gerçek Zamanlı Senkronizasyon:** Farklı cihazlardan eklenen veriler ortak havuza anında düşer.
-* **İstemci Taraflı Algoritmalar:** Kategorilere göre dinamik filtreleme ve tarihe/isme göre çok yönlü sıralama (A-Z, Z-A, Yeniden Eskiye).
-* **Responsive UI/UX:** Tailwind CSS ile tamamen mobilden kullanıma uygun, göz yormayan modern arayüz tasarımı.
-* **Güvenlik Katmanı:** Arayüz tabanlı erişim şifresi duvarı.
-* **Ortam İzolasyonu:** Canlı sürüm ve açık kaynaklı demo ortamı, veri güvenliğini sağlamak için tamamen farklı veritabanı yollarında (nodes) çalışır.
-* **Gelişmiş Veritabanı Güvenliği:** Ana dizin erişimi kapatılarak (.read: false), okuma/yazma işlemleri sadece gizlenmiş özel uç noktalar (endpoints) üzerinden yapılır.
+| Açık tema | Koyu tema (mobil) |
+| --- | --- |
+| ![Ana ekran](docs/screenshot-light.png) | ![Kayıt formu](docs/screenshot-dark-mobile.png) |
 
-## 💻 Kendi Kopyanızı Nasıl Kurarsınız?
-Proje tamamen açık kaynak ve bağımsız çalışacak şekilde kurgulanmıştır. Kendi özel ortak ajandanızı oluşturmak için:
+## Özellikler
 
-1. Bu projeyi bilgisayarınıza indirin (`git clone`).
-2. Google Firebase üzerinden ücretsiz bir **Realtime Database** oluşturun.
-3. `index.html` içindeki `FIREBASE_BASE_URL` değişkenini kendi Firebase linkinizle güncelleyin.
-4. `OZEL_SIFRE` değişkenine kendi belirlediğiniz şifreyi yazın.
-5. GitHub Pages, Vercel veya Firebase Hosting ile saniyeler içinde ücretsiz yayınlayın!
+- **İki türde kayıt:** Anılar (tarih zorunlu, gelecekte olamaz, 1–5 puan) ve Planlar (tarih
+  isteğe bağlı, kaç gün kaldığı gösterilir).
+- **Planı anıya taşıma:** "✓ Gerçekleşti" butonu, planı seçilen tarihle anılara taşır.
+- **Kategoriler:** Film, Dizi, Kitap, Şehir ve Etkinlik. Her birinin kendine özgü alanları var
+  (yazar, sayfa, sezon, mekân…).
+- **Gerçek zamanlı senkron:** Biriniz kayıt eklediğinde diğerinin ekranı sayfa yenilemeden
+  güncellenir.
+- **Arama, filtre, sıralama:** Başlık, not ve ek alanlarda Türkçe karakter duyarlı arama;
+  kategori çipleri; tarihe ve ada göre sıralama.
+- **Ana ekran özeti:** Anı ve plan sayısı, sıradaki planın geri sayımı.
+- **JSON yedeği:** Tüm kayıtları tek tıkla indirme.
+- **Görünüm:** Mobil öncelikli tasarım, sistem ayarını izleyen açık/koyu tema, klavye ve ekran
+  okuyucu desteği.
+
+## Mimari
+
+```
+index.html ── js/app.js ──────── arayüz (DOM; kullanıcı verisi yalnızca textContent ile yazılır)
+                 │
+                 ├── js/model.js ─ saf iş mantığı: şema, doğrulama, v1 göçü, filtre/sıralama
+                 │                 (DOM ve Firebase'den bağımsız → node --test ile test edilir)
+                 └── js/store.js ─ veri katmanı, aynı arayüzle iki uygulama:
+                        ├─ FirebaseStore : Firebase Auth + Realtime Database (canlı senkron)
+                        └─ LocalStore    : demo, localStorage
+database.rules.json ─ sunucu tarafı yetki ve şema doğrulaması
+```
+
+Derleme adımı, framework ve npm bağımlılığı yok. Tarayıcı ES modüllerini doğrudan yüklüyor,
+Firebase SDK'sı yalnızca Firebase yapılandırılmışsa CDN'den indiriliyor.
+
+### Güvenlik
+
+v1'deki güvenlik açıkları ve v2'deki karşılıkları:
+
+| v1 | v2 |
+| --- | --- |
+| Şifre (`OZEL_SIFRE`) kaynak kodda açık; kontrol yalnızca tarayıcıda | **Firebase Authentication** (e-posta/şifre) |
+| Veritabanı yolu bilen herkes REST ile okuyup yazabiliyor | **Security Rules**: yalnızca `members` listesindeki kullanıcılar okuyup yazabilir |
+| Kayıtlar `innerHTML` ile basılıyordu → depolanmış XSS | Tüm kullanıcı verisi `textContent` ile yazılıyor |
+| Sunucuda veri doğrulaması yok | Kurallar her alanın tipini, uzunluğunu ve izin verilen değerleri denetliyor; bilinmeyen alanları reddediyor |
+
+> Firebase `apiKey` gibi istemci yapılandırma değerleri gizli değildir; her Firebase web
+> uygulamasında tarayıcıya gönderilir. Erişimi kurallar ve oturum açma korur.
+
+## Kurulum
+
+1. **Firebase projesi:** [Firebase Console](https://console.firebase.google.com)'da bir proje
+   açın ve bir Web uygulaması ekleyin. Ardından şunları etkinleştirin:
+   - **Authentication → Sign-in method → Email/Password**
+   - **Realtime Database**
+2. **İki kullanıcı:** Authentication → Users bölümünden ikiniz için hesap oluşturun ve her
+   ikisinin **UID**'sini not edin.
+3. **Kurallar:** Realtime Database → Rules sekmesine `database.rules.json` içeriğini yapıştırıp
+   yayınlayın. Firebase CLI kullanıyorsanız: `firebase deploy --only database`.
+4. **Üyelik:** Realtime Database → Data sekmesinde şu yapıyı oluşturun. Konsol, kurallardan
+   etkilenmeden yazabilir.
+   ```json
+   { "spaces": { "biz": { "members": { "<UID_1>": true, "<UID_2>": true } } } }
+   ```
+5. **Yapılandırma:** `js/config.js` içindeki `firebase` alanlarını Project settings → General →
+   Your apps bölümündeki değerlerle doldurun. `spaceId` 4. adımdaki adla aynı olmalı.
+6. **Yayın:** GitHub Pages, Vercel ya da Firebase Hosting. Yerelde denemek için
+   `npm start` yazıp <http://localhost:8080> adresini açın.
+
+### v1'den geçiş
+
+v1 kayıtları (`olay_tarihi: "gg.aa.yyyy"`, eksik `tur` alanı, `seri_mi`) okunurken otomatik
+olarak dönüştürülür. Taşımak için iki adım yeterli:
+1. Realtime Database konsolunda eski düğümü **Export JSON** ile indirin.
+2. İndirdiğiniz dosyayı `spaces/biz/entries` altına **Import JSON** ile yükleyin.
+
+Geçişten sonra eski düğümü silin ve eski açık kuralları kaldırın.
+
+## Geliştirme
+
+```bash
+npm test     # node --test: model ve demo deposu birim testleri (Node 20+)
+npm start    # python3 -m http.server 8080
+```
+
+Yeni bir kategori eklemek için:
+1. `js/model.js` içindeki `CATEGORIES` nesnesine bir satır ekleyin. Formlar, kartlar ve
+   doğrulama bu satırdan otomatik üretilir.
+2. Aynı alanları `database.rules.json` dosyasına da ekleyin.
 
 ---
 
-# DuoPlanner - Shared Agenda and Digital Memory Hub 🚀
+## English summary
 
-DuoPlanner is a **serverless** web application developed for two people (project partners, roommates, or couples) to keep their shared movies to watch, cities to visit, and past memories in a single, encrypted digital memory space.
+DuoPlanner is a serverless shared agenda for two people.
 
-🔗 **Live Demo:** [Try the App](https://ssnrgz.github.io/Duo_planner/)  
-🔑 **Demo Password:** `demo`
+- **Content:** Memories (dated, rated) and plans (optional date with countdown), across
+  categories. A plan can be marked as done, which turns it into a memory.
+- **Sync:** Changes sync live through Firebase Realtime Database.
+- **Access:** Users sign in with Firebase Authentication. Database Security Rules allow only
+  listed members to read or write, and validate the shape of every field.
+- **Code:** Vanilla ES modules with no build step. The business logic in `js/model.js` is pure
+  and unit-tested with `node --test`.
+- **Demo:** Runs entirely in `localStorage`, with no account needed.
+- **Setup:** See the Turkish section above. The steps are the same in any language.
 
-## 🛠️ Technologies & Architecture
-This project aims for a lightweight and fast-running architecture without using any heavy JavaScript frameworks:
-* **Frontend:** HTML5, Vanilla JavaScript, Tailwind CSS (CDN)
-* **Backend & Database:** Firebase Realtime Database
-* **Data Communication:** Asynchronous CRUD operations via Firebase REST API in JSON format directly from the client (Fetch API).
-* **Deployment:** GitHub Pages
+## Lisans
 
-## ✨ Key Features
-* **Real-time Synchronization:** Data added from different devices instantly appears in the shared pool.
-* **Client-Side Algorithms:** Dynamic filtering by category and multi-directional sorting by date/name (A-Z, Z-A, Newest to Oldest).
-* **Responsive UI/UX:** A modern, mobile-friendly interface built with Tailwind CSS.
-* **Security Layer:** Interface-based password protection wall.
-* **Environment Isolation:** Production and demo versions operate on completely separate database nodes to ensure absolute data security.
-
-Advanced Database Security: Root access is restricted (.read: false), securing all CRUD operations through hidden, client-specific endpoints.
-
-## 💻 How to Deploy Your Own Copy
-The project is open-source and designed to work independently. To create your own private shared agenda:
-
-1. Clone this repository to your local machine (`git clone`).
-2. Create a free **Realtime Database** on Google Firebase.
-3. Update the `FIREBASE_BASE_URL` variable in `index.html` with your Firebase link.
-4. Set your custom password in the `OZEL_SIFRE` variable.
-5. Deploy for free in seconds using GitHub Pages, Vercel, or Firebase Hosting!
-
----
-*Bu proje, günlük bir problemi hafif ve sunucusuz bir mimari ile çözmek amacıyla geliştirilmiş bir mühendislik pratiğidir. 
-This project is an engineering practice developed to solve a daily problem using a lightweight and serverless architecture.*
-
-<img width="482" height="843" alt="Screenshot from 2026-07-10 02-15-42" src="https://github.com/user-attachments/assets/888b4988-facb-4626-924e-98c4edbf5661" />
-<img width="482" height="843" alt="Screenshot from 2026-07-10 02-15-55" src="https://github.com/user-attachments/assets/16579efe-4f6f-4445-8b9f-a367a832f3f3" />
-
-
+[MIT](LICENSE)

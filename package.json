@@ -1,0 +1,13 @@
+{
+  "name": "duoplanner",
+  "version": "2.0.0",
+  "private": true,
+  "description": "İki kişilik ortak ajanda: anılar ve planlar, Firebase ile gerçek zamanlı senkron.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "start": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}
