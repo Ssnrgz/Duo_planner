@@ -1,0 +1,6 @@
+{
+  // The service worker runs in a worker scope, not a window: check it with the WebWorker lib.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "WebWorker"], "types": [] },
+  "include": ["sw.js"]
+}

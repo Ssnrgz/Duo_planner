@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "spaces": {
+      "$space": {
+        "members": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": false
+          }
+        },
+        "entries": {
+          ".read": "auth != null && root.child('spaces').child($space).child('members').child(auth.uid).val() === true",
+          ".indexOn": ["tur", "tarih"],
+          "$entry": {
+            ".write": "auth != null && root.child('spaces').child($space).child('members').child(auth.uid).val() === true",
+            ".validate": "newData.hasChildren(['tur', 'kategori', 'baslik', 'createdAt', 'updatedAt', 'createdBy'])",
+            "tur": { ".validate": "newData.val() === 'ani' || newData.val() === 'plan'" },
+            "kategori": { ".validate": "newData.val() === 'Film' || newData.val() === 'Dizi' || newData.val() === 'Kitap' || newData.val() === 'Şehir' || newData.val() === 'Etkinlik'" },
+            "baslik": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+            "notlar": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+            "tarih": { ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/))" },
+            "puan": { ".validate": "newData.parent().child('tur').val() === 'ani' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 5" },
+            "seri_sira": { ".validate": "newData.parent().child('kategori').val() === 'Film' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 99" },
+            "sezon": { ".validate": "newData.parent().child('kategori').val() === 'Dizi' && newData.isString() && newData.val().length <= 40" },
+            "yazar": { ".validate": "newData.parent().child('kategori').val() === 'Kitap' && newData.isString() && newData.val().length <= 80" },
+            "yayinevi": { ".validate": "newData.parent().child('kategori').val() === 'Kitap' && newData.isString() && newData.val().length <= 80" },
+            "sayfa_sayisi": { ".validate": "newData.parent().child('kategori').val() === 'Kitap' && newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 20000" },
+            "konum": { ".validate": "newData.parent().child('kategori').val() === 'Şehir' && newData.isString() && newData.val().length <= 120" },
+            "mekan": { ".validate": "newData.parent().child('kategori').val() === 'Etkinlik' && newData.isString() && newData.val().length <= 120" },
+            "createdAt": { ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === now" },
+            "updatedAt": { ".validate": "newData.val() === now" },
+            "createdBy": { ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === auth.token.email" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
