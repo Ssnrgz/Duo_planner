@@ -2,12 +2,30 @@
   "name": "duoplanner",
   "version": "2.0.0",
   "private": true,
-  "description": "İki kişilik ortak ajanda: anılar ve planlar, Firebase ile gerçek zamanlı senkron.",
+  "description": "İki kişilik ortak ajanda (anılar ve planlar): bağımlılıksız vanilla JS, Firebase ile gerçek zamanlı senkron, demo modu ve çevrimdışı çalışma.",
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "node --test \"tests/**/*.test.js\"",
-    "start": "python3 -m http.server 8080"
+    "start": "node scripts/serve.js 8080",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:rules": "firebase emulators:exec --only database --project demo-duoplanner \"node --test tests/rules/database.test.js\"",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p . && tsc -p tsconfig.sw.json",
+    "lint": "eslint .",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "^16.0.0",
+    "globals": "^17.15.0",
+    "typescript": "^7.0.2"
+  }
 }

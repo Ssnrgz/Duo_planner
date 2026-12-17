@@ -1,26 +1,47 @@
 // DuoPlanner yapılandırması.
 //
-// Firebase istemci anahtarları (apiKey vb.) GİZLİ DEĞİLDİR; her web uygulamasında tarayıcıya
-// gönderilir. Verinin güvenliğini `database.rules.json` içindeki kurallar ve Firebase
-// Authentication sağlar. Kurulum adımları için README'ye bakın.
+// Varsayılan olarak Firebase kapalıdır ve uygulama DEMO modunda çalışır: veriler yalnızca
+// tarayıcının localStorage'ında tutulur. Kendi Firebase projenizi bağlamak için `firebase`
+// alanını aşağıdaki örnekteki gibi doldurun (README → Kurulum).
 //
-// `firebase` alanı eksik bırakılırsa uygulama yalnızca DEMO modunda çalışır: veriler sadece
-// bu tarayıcının localStorage'ında tutulur ve kimseyle paylaşılmaz.
+// Firebase istemci değerleri (apiKey vb.) GİZLİ DEĞİLDİR; her web uygulamasında tarayıcıya
+// gönderilir. Verinin güvenliğini Firebase Authentication ve `database.rules.json` sağlar.
+//
+// Örnek:
+//   firebase: {
+//     apiKey: "AIza...",
+//     authDomain: "<proje>.firebaseapp.com",
+//     projectId: "<proje>",
+//     databaseURL: "https://<proje>-default-rtdb.<bölge>.firebasedatabase.app",
+//     appId: "1:...:web:...",
+//   },
 
+/**
+ * @typedef {object} FirebaseConfig
+ * @property {string} apiKey
+ * @property {string} authDomain
+ * @property {string} projectId
+ * @property {string} databaseURL
+ * @property {string} appId
+ */
+
+/**
+ * @typedef {object} AppConfig
+ * @property {FirebaseConfig | null} firebase  null = yalnızca demo modu
+ * @property {string} spaceId  verilerin tutulduğu ortak alan: /spaces/<spaceId>/...
+ */
+
+/** @type {AppConfig} */
 export const config = {
-  firebase: {
-    apiKey: "",            // Firebase Console > Project settings > General > Web app
-    authDomain: "",        // ör. duoplanner-40527.firebaseapp.com
-    projectId: "",         // ör. duoplanner-40527
-    databaseURL: "https://duoplanner-40527-default-rtdb.europe-west1.firebasedatabase.app",
-    appId: "",
-  },
-  // Verilerin tutulduğu ortak alanın adı: /spaces/<spaceId>/...
-  // Üyeler Firebase Console'dan /spaces/<spaceId>/members/<uid> = true olarak eklenir.
+  firebase: null,
   spaceId: "biz",
 };
 
-/** Firebase yapılandırması gerçekten doldurulmuş mu? */
+/**
+ * Firebase yapılandırması eksiksiz mi?
+ * @param {AppConfig} [cfg]
+ * @returns {cfg is AppConfig & { firebase: FirebaseConfig }}
+ */
 export function isFirebaseConfigured(cfg = config) {
   const f = cfg.firebase;
   return Boolean(f && f.apiKey && f.authDomain && f.projectId && f.databaseURL && f.appId && cfg.spaceId);
