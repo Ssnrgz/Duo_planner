@@ -1,7 +1,6 @@
 # DuoPlanner — Ortak Ajanda ve Dijital Hafıza
 
 [![CI](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml/badge.svg)](https://github.com/Ssnrgz/Duo_planner/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 İki kişinin birlikte yaşadığı **anıları** ve yapmak istediği **planları** tek yerde tuttuğu,
 gerçek zamanlı senkronlanan, sunucusuz ve çevrimdışı açılabilen bir web uygulaması.
