@@ -27,5 +27,14 @@
     "firebase-tools": "^16.0.0",
     "globals": "^17.15.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "archiver-utils": {
+      "glob": "^15.0.9"
+    },
+    "exegesis": {
+      "glob": "^15.0.9"
+    },
+    "minimatch@>=7 <11.0.8": "^11.0.19"
   }
 }
